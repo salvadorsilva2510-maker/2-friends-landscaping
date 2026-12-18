@@ -1,0 +1,9 @@
+name = "two-friends-estimate-mailer"
+main = "estimate-mailer.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+[[send_email]]
+name = "EMAIL"
+destination_address = "TFLandscaping@yahoo.com"
+allowed_sender_addresses = ["estimates@forms.twofriendslandscaping.com"]

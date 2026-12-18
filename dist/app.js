@@ -20,16 +20,37 @@ document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{
  modal.showModal()
 })
 if(modal)modal.onclick=()=>modal.close()
-const form=$('form')
+const form=$('#estimate-form')
 if(form){
- const select=$('select')
+ const select=form.querySelector('select')
+ const status=form.querySelector('[role="status"]')
+ const submit=form.querySelector('button[type="submit"]')
  select.value=new URLSearchParams(location.search).get('service')||select.value
  if(select.selectedIndex<0)select.selectedIndex=0
- form.onsubmit=e=>{
- e.preventDefault()
- const body=[...new FormData(form)].map(([k,v])=>k+': '+(k==='Service'?select.selectedOptions[0].text:v)).join('\n')
- $('form p').textContent='Press Send in your email app. If it didn’t open, email TFLandscaping@yahoo.com or call (206) 498-5375.'
- location.href='mailto:TFLandscaping@yahoo.com?subject=Free%20estimate%20request&body='+encodeURIComponent(body)
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(submit.disabled)return
+  const data=Object.fromEntries(new FormData(form))
+  if(!data['cf-turnstile-response']){
+   status.textContent='Please complete the security check. If it is unavailable, call (206) 498-5375 or email TFLandscaping@yahoo.com.'
+   return
+  }
+  submit.disabled=true
+  form.setAttribute('aria-busy','true')
+  status.textContent='Sending your estimate request…'
+  try{
+   const response=await fetch('/api/estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+   const result=await response.json()
+   if(!response.ok||!result.ok)throw new Error(result.error||'Your request could not be sent.')
+   form.reset()
+   status.textContent='Thank you! Your estimate request has been sent. We’ll be in touch soon.'
+  }catch(error){
+   status.textContent=(error.message||'We could not send your request.')+' You can also call (206) 498-5375 or email TFLandscaping@yahoo.com.'
+  }finally{
+   submit.disabled=false
+   form.removeAttribute('aria-busy')
+   if(window.turnstile)window.turnstile.reset()
+  }
  }
 }
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}))
