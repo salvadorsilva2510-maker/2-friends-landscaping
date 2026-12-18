@@ -1,0 +1,45 @@
+google='https://share.google/gUWRoX1sQpq8Z5ZCP'
+captions=['Curved planting beds','Garden shaping','Commercial grounds care','Hedge trimming','Bark and gravel borders','Block retaining wall','Wood privacy fence','Raised gravel path']
+stars='<span class="stars" aria-label="5 stars">★★★★★</span>'
+rating=f'<a class="rating" href="{google}" target="_blank" rel="noopener"><b>5.0</b>{stars}<u>36 Google reviews</u> ↗</a>'
+# Wide, geometric lettering for the main headline
+letters={
+'B':(78,'M0 0H46Q75 0 75 22Q75 35 62 40Q78 43 78 58Q78 80 48 80H0ZM22 17V32H43Q52 32 52 24Q52 17 43 17ZM22 48V63H46Q55 63 55 55Q55 48 46 48Z'),
+'U':(82,'M0 0H23V45Q23 62 41 62Q59 62 59 45V0H82V46Q82 82 41 82T0 46Z'),
+'I':(23,'M0 0H23V80H0Z'),
+'L':(66,'M0 0H23V60H66V80H0Z'),
+'T':(78,'M0 0H78V20H50V80H28V20H0Z'),
+'F':(69,'M0 0H69V19H23V34H63V53H23V80H0Z'),
+'O':(90,'M0 40A45 42 0 1 0 90 40A45 42 0 1 0 0 40M23 40A22 21 0 1 0 67 40A22 21 0 1 0 23 40'),
+'R':(79,'M0 0H47Q77 0 77 27Q77 45 60 52L80 80H53L36 55H23V80H0ZM23 19V37H44Q54 37 54 28T44 19Z'),
+'E':(70,'M0 0H69V18H23V31H64V48H23V62H70V80H0Z'),
+'D':(84,'M0 0H38Q84 0 84 40T38 80H0ZM23 20V60H39Q61 60 61 40T39 20Z'),
+'S':(77,'M73 10L63 27Q50 18 34 18Q24 18 24 23Q24 28 43 30Q77 34 77 55Q77 82 38 82Q15 82 0 70L11 53Q25 63 42 63Q54 63 54 57Q54 52 33 49Q1 45 1 24Q1-2 37-2Q58-2 73 10Z'),
+' ':(19,''),'.':(21,'M0 59H21V80H0Z')}
+def lettering(line):
+ x=0;paths=''
+ for c in line:
+  w,d=letters[c]
+  if d:paths+=f'<path transform="translate({x} 0)" d="{d}"/>'
+  x+=w+6
+ return f'<svg aria-hidden="true" viewBox="0 -3 {x-6} 86" style="width:{(x-6)/8.45}%">{paths}</svg>'
+hero=f'''<div class="hero"><img class="cover" fetchpriority="high" src="/hero.jpg" alt=""><div class="copy"><label>{icon(2)} SEATAC, WA <i></i> EST. 2000</label>
+<h1 aria-label="Built for life outside.">{lettering('BUILT FOR')}{lettering('LIFE OUTSIDE.')}</h1>
+<p>Landscaping and hardscaping by Salvador Silva and his family. From the path to your front door to the patio out back.</p>
+<div class="actions">{cta}<a class="btn glass" href="/recent-work/">{icon(7)} View Our Work</a></div>
+{rating}</div>
+<div class="controls"><button aria-label="Previous image">←</button><div><span aria-live="polite">01 / 03</span><strong>Outdoor living</strong></div><button aria-label="Next image">→</button></div></div>'''
+quotes=[
+('Amy West','Backyard access','They graded the slopes and made safe, wide paths.'),
+('James Avs','Front yard cleanup','Salvador and crew completely transformed the front of our new home.'),
+('Eva','Retaining wall & drainage','Two Friends Landscaping did an outstanding job on our retaining wall and PVC gutter drainage system.'),
+('Richard Marks','Project experience','The team at Two Friends Landscaping was professional, courteous, and incredibly efficient from start to finish.'),
+('Drake P','Ongoing maintenance','Salvador and his team have provided exterior home maintenance and landscaping for our residence for almost two decades.'),
+('Barrett Lavergne','Seasonal care','they’ve become our go-to crew for spring cleanups and landscaping needs.')]
+reviews=f'''<section class="voices"><label>GOOGLE REVIEWS</label><h2>From our customers</h2>{rating}<div class="quotes">'''+''.join(f'<article><label>{topic.upper()}</label><blockquote>“{q}”</blockquote><b>{n}</b></article>' for n,topic,q in quotes)+f'''</div><a class="external" href="{google}" target="_blank" rel="noopener">Read reviews on Google ↗</a></section>'''
+card_descriptions={'maintenance':'Trimming, weeding, and seasonal yard cleanups.','walls':'Strong, attractive walls that make sloped yards more usable.','fencing':'Wood fences for added privacy and a better-defined yard.','planting':'Fresh sod, shrubs, and trees to bring your yard to life.','pavers':'Custom patios, walkways, and driveways made for everyday use.'}
+cards='<section class="services"><label>RESIDENTIAL & COMMERCIAL</label><h2>What we do</h2><div class="tiles">'+''.join(f'<a href="/services/{s}/"><img loading="lazy" alt="" src="{photos[x]}"><small>0{i+1}</small><div class="tile-copy"><b>{t}{icon(1)}</b><p>{card_descriptions[s]}</p></div></a>' for i,((s,t,d,m),x) in enumerate(zip(services,[3,7,5,6,0])) if s!='pavers')+'<a class="pave" href="/services/pavers/"><small>02</small><div class="tile-copy"><b>Patios & pavers'+icon(1)+'</b><p>'+card_descriptions['pavers']+'</p></div></a></div></section>'
+def gallery(n):
+ ids=[0,6,5,3,4,1,7,2][:n]
+ return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>On the job</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+('<a class="row" href="/recent-work/">See all eight photos →</a>' if n==3 else '')+'</section>'
+about=about.replace(photos[1],photos[2]).replace('A Two Friends Landscaping project','Crew member maintaining a commercial property').replace('MEET THE OWNER','FAMILY OWNED SINCE 2000').replace('Two Friends Landscaping LLC is a family business based in SeaTac.', 'Owner Salvador Silva works alongside his sons to care for yards and gardens around SeaTac.')
