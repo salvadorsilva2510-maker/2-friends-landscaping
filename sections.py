@@ -16,6 +16,14 @@ letters={
 'D':(84,'M0 0H38Q84 0 84 40T38 80H0ZM23 20V60H39Q61 60 61 40T39 20Z'),
 'S':(77,'M73 10L63 27Q50 18 34 18Q24 18 24 23Q24 28 43 30Q77 34 77 55Q77 82 38 82Q15 82 0 70L11 53Q25 63 42 63Q54 63 54 57Q54 52 33 49Q1 45 1 24Q1-2 37-2Q58-2 73 10Z'),
 ' ':(19,''),'.':(21,'M0 59H21V80H0Z')}
+letters.update({
+'A':(84,'M0 80L30 0H54L84 80H60L54 63H29L23 80ZM35 45H48L42 25Z'),
+'N':(84,'M0 0H23L61 44V0H84V80H61L23 36V80H0Z'),
+'C':(82,'M80 13L66 30Q55 20 42 20Q22 20 22 40T42 60Q55 60 66 50L80 67Q65 82 42 82Q0 82 0 40T42-2Q65-2 80 13Z'),
+'X':(82,'M0 0H27L41 23L55 0H82L55 40L82 80H55L41 57L27 80H0L27 40Z'),
+'G':(88,'M85 13L71 30Q58 20 43 20Q22 20 22 40T43 60Q57 60 65 54V48H44V31H88V65Q69 82 43 82Q0 82 0 40T43-2Q68-2 85 13Z'),
+'P':(77,'M0 0H45Q77 0 77 28T45 56H23V80H0ZM23 19V37H43Q54 37 54 28T43 19Z')
+})
 def lettering(line):
  x=0;paths=''
  for c in line:
@@ -24,8 +32,8 @@ def lettering(line):
   x+=w+6
  return f'<svg aria-hidden="true" viewBox="0 -3 {x-6} 86" style="width:{(x-6)/8.45}%">{paths}</svg>'
 hero=f'''<div class="hero"><img class="cover" fetchpriority="high" src="/hero.jpg" alt=""><div class="copy"><label>{icon(2)} SEATAC, WA <i></i> EST. 2000</label>
-<h1 aria-label="Built for life outside.">{lettering('BUILT FOR')}{lettering('LIFE OUTSIDE.')}</h1>
-<p>Landscaping and hardscaping by Salvador Silva and his family. From the path to your front door to the patio out back.</p>
+<h1 aria-label="Expert landscaping.">{lettering('EXPERT')}{lettering('LANDSCAPING.')}</h1>
+<p>Professional landscaping and hardscaping for homes and businesses in SeaTac and nearby communities. Family owned and serving our community since 2000.</p>
 <div class="actions">{cta}<a class="btn glass" href="/recent-work/">{icon(7)} View Our Work</a></div>
 {rating}</div>
 <div class="controls"><button aria-label="Previous image">←</button><div><span aria-live="polite">01 / 03</span><strong>Outdoor living</strong></div><button aria-label="Next image">→</button></div></div>'''
