@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Responsive compatibility checks</title><style>body{font:16px system-ui; margin:20px;background:#f4f6f1;color:#0b2046}h1{font-size:24px}#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}article{background:white;padding:12px;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}iframe{border:none;display:block;height:820px;background:white}#frames{position:absolute;left:-2500px;top:0}#preview{width:390px;max-width:100%;overflow:hidden;background:white;border:2px solid #0b2046;border-radius:15px;margin-top:16px}</style><body><h1>Responsive compatibility checks</h1><p id="status" role="status">Running 48 page checks…</p><div id="results"></div><div id="frames"></div><h2>390 px phone preview</h2><div id="preview"></div><script>
+const routes=['/','/services/','/services/maintenance/','/services/pavers/','/services/walls/','/services/fencing/','/services/planting/','/recent-work/','/about/','/reviews/','/contact/?service=pavers','/privacy/'];
+const widths=[320,390,768,1366];
+const results=document.getElementById('results');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const assert=(condition,message)=>{if(!condition)throw Error(message)};
+function load(frame,path){return new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('Page timeout')),20000);frame.onload=()=>{clearTimeout(timer);resolve()};frame.src=path})}
+async function checkPage(frame,path,width){
+ await load(frame,path);
+ const d=frame.contentDocument,w=frame.contentWindow;
+ assert(d&&d.querySelector('main'),'Page did not load');
+ const $=s=>d.querySelector(s);
+ // Check every asset, including gallery images that normally load on scroll.
+ const imgs=[...d.querySelectorAll('img[src]')];
+ imgs.forEach(i=>i.loading='eager');
+ const imageWait=Date.now()+12000;
+ while(imgs.some(i=>!i.complete)&&Date.now()<imageWait)await delay(100);
+ const bad=imgs.filter(i=>!i.complete||!i.naturalWidth);
+ assert(!bad.length,'Image failed: '+bad.map(i=>i.getAttribute('src')).join(', '));
+ const overflow=d.documentElement.scrollWidth-w.innerWidth;
+ if(overflow>2){const els=[...d.querySelectorAll('main *,header *,footer *')].filter(el=>{const b=el.getBoundingClientRect();return b.width&&b.right>w.innerWidth+2}).slice(0,5).map(el=>el.tagName+'.'+el.className);throw Error('Horizontal overflow '+overflow+'px: '+els.join(', '))}
+ const menu=$('#menu'),nav=$('#site-navigation');
+ assert(menu&&nav,'Navigation missing');
+ if(width<=1100){
+  assert(w.getComputedStyle(menu).display!=='none','Mobile menu hidden');
+  assert(menu.getBoundingClientRect().width>=44,'Mobile menu touch target too small');
+  menu.click();assert(menu.getAttribute('aria-expanded')==='true'&&w.getComputedStyle(nav).display!=='none','Menu failed to open');
+  assert([...nav.querySelectorAll('a')].length===6,'Menu destinations missing');
+  menu.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert(menu.getAttribute('aria-expanded')==='false','Menu failed to close');
+ }else{assert(w.getComputedStyle(nav).display!=='none','Desktop nav hidden')}
+ assert(d.querySelector('a[href^="tel:"]'),'Normal phone link missing');
+ if($('.tiles')){assert(d.querySelectorAll('.tiles img').length===5,'Homepage service photos missing');assert([...d.querySelectorAll('.tiles img')].every(i=>w.getComputedStyle(i).zIndex==='0'),'Homepage photo stacking incorrect')}
+ if($('.svc-card'))assert([...d.querySelectorAll('.svc-card-photo img')].every(i=>i.naturalWidth&&w.getComputedStyle(i).zIndex==='0'),'Service photo stacking incorrect');
+ let buttons=[...d.querySelectorAll('.grid button')];
+ if(path==='/recent-work/')assert(buttons.length===28,'Gallery photo count');
+ if(buttons.length){const button=buttons[0];button.click();const modal=$('dialog');assert(modal.hasAttribute('open'),'Viewer did not open');assert(modal.querySelector('img').alt===button.querySelector('img').alt,'Incorrect image');modal.querySelector('button').click();await delay(100);assert(!modal.hasAttribute('open')&&!d.documentElement.classList.contains('photo-open'),'Viewer failed to close')}
+ const faq=[...d.querySelectorAll('.faq-list details')];
+ if(faq.length>1){faq[0].querySelector('summary').click();await delay(60);assert(faq[0].open,'FAQ failed to expand');faq[1].querySelector('summary').click();await delay(60);assert(faq[1].open&&!faq[0].open,'Accordion failed to switch')}
+ const form=$('#estimate-form');
+ if(form){
+  assert(w.getComputedStyle(form.querySelector('[name=Phone]')).fontSize==='16px','Phone field may zoom');
+  assert(form.checkValidity()===false,'Required validation missing');
+  if(path.includes('service=pavers')) assert(form.querySelector('select').value==='pavers','Service preselection failed');
+  const widget=$('.cf-turnstile');
+  if(widget&&widget.getBoundingClientRect().width<300)assert(widget.dataset.size==='compact','Verification widget not compact');
+  // Test the client only: replace fetch before dispatching the test submission. Nothing leaves this preview.
+  let mockCalls=0;w.fetch=async (url,opts)=>{if(url!=='/api/estimate')throw Error('Unexpected request blocked');mockCalls++;const data=JSON.parse(opts.body);assert(data.Name==='Preview test only','Wrong form data');return {ok:true,json:async()=>({ok:true})}};
+  form.querySelector('[name=Name]').value='Preview test only';form.querySelector('[name=Phone]').value='2065550100';form.querySelector('[name=Area]').value='Test city';
+  let token=form.querySelector('[name="cf-turnstile-response"]');if(!token){token=d.createElement('input');token.type='hidden';token.name='cf-turnstile-response';form.appendChild(token)}token.value='preview-mock-not-a-real-token';
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await delay(150);
+  assert(mockCalls===1&&form.querySelector('[role=status]').textContent.includes('Thank you'),'Mock form submission failed');
+  assert(!form.querySelector('button[type=submit]').disabled,'Form button did not re-enable');
+ }
+ return imgs.length+' images; responsive layout and interactions';
+}
+async function run(width){const article=document.createElement('article');article.innerHTML='<strong>'+width+' px</strong><pre>Starting…</pre>';results.appendChild(article);const out=article.querySelector('pre');const frame=document.createElement('iframe');frame.width=width;frame.style.width=width+'px';frame.title=width+' pixel test';document.getElementById('frames').appendChild(frame);let passed=0;const failures=[];let lines=[];for(const path of routes){try{let message=await checkPage(frame,path,width);passed++;lines.push('PASS '+path+' — '+message)}catch(e){failures.push(path+': '+e.message);lines.push('FAIL '+path+' — '+e.message)}out.textContent=lines.join('\n')}if(width===390){document.getElementById('preview').appendChild(frame);await load(frame,'/')}else frame.remove();return {width,passed,failures}}
+Promise.all(widths.map(run)).then(scores=>{window.auditResults=scores;const passed=scores.reduce((a,b)=>a+b.passed,0);document.getElementById('status').textContent='Complete: '+passed+' / 48 page checks passed. '+(passed===48?'PASS':'Review failures below.')}).catch(e=>document.getElementById('status').textContent='Audit error: '+e.message);
+</script></body>
