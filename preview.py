@@ -8,7 +8,7 @@ for p in root.rglob('index.html'):
  pages[key]=p.read_text().split('<body>')[1].split('</body>')[0].replace('href="/','href="#/').replace('src="/hero.jpg"','src="'+asset('hero.jpg','jpeg')+'"').replace('/mark.svg',asset('mark.svg','svg+xml'))
 images={url:asset(url[1:],'webp' if url.endswith('.webp') else 'avif') for url in json.load(open('photos.json'))}
 js=(root/'app.js').read_text().replace("'/hero.jpg'","$('.cover')?.src").replace('location.search','route.search').replace("location.assign('/recent-work/')","location.hash='/recent-work/'")
-html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two Friends Landscaping LLC</title><style>'+(root/'style.css').read_text().replace('/hero.jpg',asset('hero.jpg','jpeg'))+'</style><body><div id="site"></div><script>const pages='+json.dumps(pages)+''';
+html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two Friends Landscaping LLC</title><style>'+((root/'style.css').read_text()+(root/'services.css').read_text()).replace('/hero.jpg',asset('hero.jpg','jpeg'))+'</style><body><div id="site"></div><script>const pages='+json.dumps(pages)+''';
 const images='''+json.dumps(images)+''';
 function render(){
  const route=new URL(location.hash.slice(1)||'/','https://example.org')
