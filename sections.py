@@ -1,4 +1,4 @@
-google='https://share.google/gUWRoX1sQpq8Z5ZCP'
+google='https://www.google.com/maps/place/Two+Friends+Landscaping+LLC/@47.513698,-121.8801586,8z/data=!4m8!3m7!1s0x54905b529b9413b1:0x63318842f03f3fbb!8m2!3d47.513698!4d-121.8801586!9m1!1b1!16s%2Fg%2F11n7y4k572'
 captions=['Curved planting beds','Garden shaping','Commercial grounds care','Hedge trimming','Bark and gravel borders','Block retaining wall','Wood privacy fence','Raised gravel path']
 stars='<span class="stars" aria-label="5 stars">★★★★★</span>'
 rating=f'<a class="rating" href="{google}" target="_blank" rel="noopener"><b>5.0</b>{stars}<u>36 Google reviews</u> ↗</a>'
