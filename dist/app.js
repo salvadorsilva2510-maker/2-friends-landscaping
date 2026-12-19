@@ -29,7 +29,8 @@ document.querySelectorAll('.work').forEach(work=>{
  }
  const dismiss=()=>{
   if(typeof modal.close==='function'&&modal.open)modal.close()
-  else{modal.removeAttribute('open');finish()}
+  else modal.removeAttribute('open')
+  finish()
  }
  work.querySelectorAll('.grid button').forEach(button=>button.addEventListener('click',()=>{
   const image=button.querySelector('img')
