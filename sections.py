@@ -31,9 +31,9 @@ def lettering(line):
   if d:paths+=f'<path transform="translate({x} 0)" d="{d}"/>'
   x+=w+6
  return f'<svg aria-hidden="true" viewBox="0 -3 {x-6} 86" style="width:{(x-6)/8.45}%">{paths}</svg>'
-hero=f'''<div class="hero"><img class="cover" fetchpriority="high" src="/hero.jpg" alt=""><div class="copy"><label>{icon(2)} SEATAC, WA <i></i> EST. 2000</label>
+hero=f'''<div class="hero"><img class="cover" fetchpriority="high" src="/hero.jpg" alt=""><div class="copy"><label>{icon(2)} KING COUNTY &amp; BEYOND <i></i> EST. 2000</label>
 <h1 aria-label="Expert landscaping.">{lettering('EXPERT')}{lettering('LANDSCAPING.')}</h1>
-<p>Professional landscaping and hardscaping for homes and businesses in SeaTac and nearby communities. Family owned and serving our community since 2000.</p>
+<p>Professional landscaping and hardscaping for homes and businesses across King County and surrounding areas. Family owned, serving our community since 2000.</p>
 <div class="actions">{cta}<a class="btn glass" href="/recent-work/">{icon(7)} View Our Work</a></div>
 {rating}</div>
 <div class="controls"><button aria-label="Previous image">←</button><div><span aria-live="polite">01 / 03</span><strong>Outdoor living</strong></div><button aria-label="Next image">→</button></div></div>'''
@@ -50,4 +50,3 @@ cards='<section class="services"><label>RESIDENTIAL & COMMERCIAL</label><h2>What
 def gallery(n):
  ids=[0,6,5,3,4,1,7,2][:n]
  return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>On the job</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+('<a class="row" href="/recent-work/">See all eight photos →</a>' if n==3 else '')+'</section>'
-about=about.replace(photos[1],photos[2]).replace('A Two Friends Landscaping project','Crew member maintaining a commercial property').replace('MEET THE OWNER','FAMILY OWNED SINCE 2000').replace('Two Friends Landscaping LLC is a family business based in SeaTac.', 'Owner Salvador Silva works alongside his sons to care for yards and gardens around SeaTac.')
