@@ -15,7 +15,7 @@ captions=['Curved planting beds','Garden shaping','Commercial grounds care','Hed
  "Paved walkway and garden edging",
  "Timber and stone garden steps",
  "Side yard paver walkway",
- "Shaped shrub and landscape bed",
+ "Wood deck and fence",
  "Lawn care and sculpted shrubs",
  "Stepping stones and river rock",
  "Interlocking side yard pavers",
@@ -74,7 +74,7 @@ def gallery(n=None,indexes=None):
 
 # Dedicated Services pages: actual portfolio photography, distinct from the home preview.
 service_visuals={
- 'maintenance':(23,'Trimming, weeding, pruning and seasonal cleanups.',(24,3,2),'50% 50%'),
+ 'maintenance':(3,'Trimming, weeding, pruning and seasonal cleanups.',(24,1,2),'50% 50%'),
  'pavers':(17,'Custom patios, walkways and driveways made for everyday use.',(10,26,14),'50% 55%'),
  'walls':(9,'Turn slopes into usable space with thoughtfully built retaining walls.',(11,13,19),'50% 66%'),
  'fencing':(18,'Wood fencing for extra privacy, security and a well-defined yard.',(6,12,23),'50% 58%'),
