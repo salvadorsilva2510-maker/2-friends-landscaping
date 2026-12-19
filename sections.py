@@ -55,8 +55,7 @@ hero=f'''<div class="hero"><img class="cover" fetchpriority="high" src="/hero.jp
 <h1 aria-label="Expert landscaping.">{lettering('EXPERT')}{lettering('LANDSCAPING.')}</h1>
 <p>Professional landscaping and hardscaping for homes and businesses across King County and surrounding areas. Family owned, serving our community since 2000.</p>
 <div class="actions">{cta}<a class="btn glass" href="/recent-work/">{icon(7)} View Our Work</a></div>
-{rating}</div>
-<div class="controls"><button aria-label="Previous image">←</button><div><span aria-live="polite">01 / 03</span><strong>Outdoor living</strong></div><button aria-label="Next image">→</button></div></div>'''
+{rating}</div></div>'''
 quotes=[
 ('Amy West','Backyard access','They graded the slopes and made safe, wide paths.'),
 ('James Avs','Front yard cleanup','Salvador and crew completely transformed the front of our new home.'),
