@@ -67,6 +67,29 @@ quotes=[
 reviews=f'''<section class="voices"><label>GOOGLE REVIEWS</label><h2>From our customers</h2>{rating}<div class="quotes">'''+''.join(f'<article><label>{topic.upper()}</label><blockquote>“{q}”</blockquote><b>{n}</b></article>' for n,topic,q in quotes)+f'''</div><a class="external" href="{google}" target="_blank" rel="noopener">Read reviews on Google ↗</a></section>'''
 card_descriptions={'maintenance':'Trimming, weeding, and seasonal yard cleanups.','walls':'Strong, attractive walls that make sloped yards more usable.','fencing':'Wood fences for added privacy and a better-defined yard.','planting':'Fresh sod, shrubs, and trees to bring your yard to life.','pavers':'Custom patios, walkways, and driveways made for everyday use.'}
 cards='<section class="services"><label>RESIDENTIAL & COMMERCIAL</label><h2>What we do</h2><div class="tiles">'+''.join(f'<a href="/services/{s}/"><img loading="lazy" alt="" src="{photos[x]}"><small>0{i+1}</small><div class="tile-copy"><b>{t}{icon(1)}</b><p>{card_descriptions[s]}</p></div></a>' for i,((s,t,d,m),x) in enumerate(zip(services,[3,7,5,6,0])) if s!='pavers')+'<a class="pave" href="/services/pavers/"><small>02</small><div class="tile-copy"><b>Patios & pavers'+icon(1)+'</b><p>'+card_descriptions['pavers']+'</p></div></a></div></section>'
-def gallery(n=None):
- ids=([0,6,5,3,4,1,7,2]+list(range(8,len(photos))))[:n]
+def gallery(n=None,indexes=None):
+ ids=(list(indexes) if indexes is not None else [0,6,5,3,4,1,7,2]+list(range(8,len(photos))))[:n]
  return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>Our completed projects</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+(f'<a class="row" href="/recent-work/">See all {len(photos)} photos →</a>' if n==3 else '')+'</section>'
+
+
+# Dedicated Services pages: actual portfolio photography, distinct from the home preview.
+service_visuals={
+ 'maintenance':(23,'Trimming, weeding, pruning and seasonal cleanups.',(24,3,2),'50% 50%'),
+ 'pavers':(17,'Custom patios, walkways and driveways made for everyday use.',(10,26,14),'50% 55%'),
+ 'walls':(9,'Turn slopes into usable space with thoughtfully built retaining walls.',(11,13,19),'50% 66%'),
+ 'fencing':(18,'Wood fencing for extra privacy, security and a well-defined yard.',(6,12,23),'50% 58%'),
+ 'planting':(8,'Fresh lawns, garden beds, shrubs and trees for a welcoming landscape.',(0,1,24),'50% 68%'),
+}
+def service_hero(title,description,photo,actions,eyebrow='LANDSCAPING &amp; HARDSCAPING · KING COUNTY &amp; BEYOND',back=False):
+ return f'''<section class="svc-hero"><div class="svc-hero-inner"><div class="svc-hero-copy">{'<a class="svc-back" href="/services/">← All services</a>' if back else ''}<span class="svc-kicker">{eyebrow}</span><h1>{title}</h1><p>{description}</p><div class="svc-actions">{actions}</div></div><div class="svc-hero-photo"><img src="{photos[photo]}" alt="{captions[photo]}" fetchpriority="high" decoding="async"></div></div></section>'''
+def service_cards():
+ parts=[]
+ for slug,title,detail,estimate in services:
+  photo,desc,examples,position=service_visuals[slug]
+  parts.append(f'''<a class="svc-card" href="/services/{slug}/"><div class="svc-card-photo"><img src="{photos[photo]}" alt="" loading="lazy" decoding="async" style="object-position:{position}"><h3>{title}</h3></div><div class="svc-card-body"><p>{desc}</p><span class="svc-card-link">Explore service <span class="svc-arrow">{icon(1)}</span></span></div></a>''')
+ return '<section class="svc-collection"><div class="svc-collection-heading"><h2>Find the right service for your property.</h2><p>Residential and commercial landscaping, all from one local team.</p></div><div class="svc-grid">'+''.join(parts)+'</div></section>'
+services_page=service_hero('Bring your <span>outdoors to life.</span>','From healthy lawns to patios, retaining walls and wood fences, we create and care for outdoor spaces across King County and surrounding areas.',24,cta+'<a class="btn svc-secondary" href="/recent-work/">View our work '+icon(1)+'</a>')+service_cards()
+def service_detail(slug,title,description,estimate):
+ photo,_,examples,_=service_visuals[slug]
+ service_cta=cta.replace('/contact/','/contact/?service='+slug)
+ return service_hero(title,description,photo,service_cta,eyebrow='KING COUNTY &amp; SURROUNDING AREAS',back=True)+gallery(3,indexes=examples)+f'''<section class="svc-estimate"><div class="svc-estimate-panel"><div><h2>Let's plan your project.</h2><p>{estimate}</p></div>{service_cta}</div></section>'''
