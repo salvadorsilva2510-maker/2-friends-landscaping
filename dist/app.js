@@ -1,25 +1,55 @@
 const $=s=>document.querySelector(s)
-$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
-if($('.cover')){
-const slides=[$('.cover').src,...Array.from(document.querySelectorAll('.grid img')).slice(0,2).map(i=>i.src)]
-const names=['Outdoor living','Curved planting beds','Wood privacy fence']
-let current=0
-document.querySelectorAll('.controls button').forEach((b,i)=>b.onclick=()=>{
- current=(current+(i?1:2))%3
- const photo=$('.cover')
- photo.src=slides[current]
- photo.alt=names[current]
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)photo.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:650})
- $('.controls span').textContent='0'+(current+1)+' / 03'
- $('.controls strong').textContent=names[current]
-})
+const menu=$('#menu')
+const nav=$('#site-navigation')
+if(menu&&nav){
+ const closeMenu=(restoreFocus=false)=>{
+  nav.classList.remove('open')
+  menu.setAttribute('aria-expanded','false')
+  if(restoreFocus)menu.focus()
+ }
+ menu.addEventListener('click',()=>{
+  const open=nav.classList.toggle('open')
+  menu.setAttribute('aria-expanded',String(open))
+ })
+ nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()})
+ document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!nav.contains(e.target))closeMenu()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMenu(true)})
+ window.addEventListener('resize',()=>{if(window.innerWidth>1100)closeMenu()})
 }
-const modal=$('dialog')
-document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{
- $('dialog img').src=b.firstChild.src; $('dialog img').alt=b.firstChild.alt
- modal.showModal()
+document.querySelectorAll('.work').forEach(work=>{
+ const modal=work.querySelector('dialog')
+ if(!modal)return
+ const close=modal.querySelector('button')
+ const photo=modal.querySelector('img')
+ let trigger=null
+ const finish=()=>{
+  modal.classList.remove('legacy-open')
+  document.documentElement.classList.remove('photo-open')
+  if(trigger){trigger.focus();trigger=null}
+ }
+ const dismiss=()=>{
+  if(typeof modal.close==='function'&&modal.open)modal.close()
+  else{modal.removeAttribute('open');finish()}
+ }
+ work.querySelectorAll('.grid button').forEach(button=>button.addEventListener('click',()=>{
+  const image=button.querySelector('img')
+  if(!image)return
+  trigger=button
+  photo.src=image.currentSrc||image.src
+  photo.alt=image.alt
+  if(typeof modal.showModal==='function')modal.showModal()
+  else{modal.setAttribute('open','');modal.classList.add('legacy-open')}
+  document.documentElement.classList.add('photo-open')
+  close.focus()
+ }))
+ close.addEventListener('click',dismiss)
+ modal.addEventListener('click',e=>{if(e.target===modal)dismiss()})
+ modal.addEventListener('close',finish)
+ modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('legacy-open'))dismiss()})
 })
-if(modal)modal.onclick=()=>modal.close()
+document.querySelectorAll('.faq-list details').forEach(item=>item.addEventListener('toggle',()=>{
+ if(item.open)item.parentElement.querySelectorAll('details[open]').forEach(other=>{if(other!==item)other.open=false})
+}))
 const form=$('#estimate-form')
 if(form){
  const select=form.querySelector('select')
@@ -53,5 +83,7 @@ if(form){
   }
  }
 }
+if('IntersectionObserver' in window){
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}))
 document.querySelectorAll('section').forEach(s=>observer.observe(s))
+}

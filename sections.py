@@ -67,7 +67,7 @@ reviews=f'''<section class="voices"><label>GOOGLE REVIEWS</label><h2>From our cu
 card_descriptions={'maintenance':'Trimming, weeding, and seasonal yard cleanups.','walls':'Strong, attractive walls that make sloped yards more usable.','fencing':'Wood fences for added privacy and a better-defined yard.','planting':'Fresh sod, shrubs, and trees to bring your yard to life.','pavers':'Custom patios, walkways, and driveways made for everyday use.'}
 def gallery(n=None,indexes=None):
  ids=(list(indexes) if indexes is not None else [0,6,5,3,4,1,7,2]+list(range(8,len(photos))))[:n]
- return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>Our completed projects</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+(f'<a class="row" href="/recent-work/">See all {len(photos)} photos →</a>' if n==3 else '')+'</section>'
+ return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>Our completed projects</h2><div class="grid">'+''.join(f'<button type="button" aria-haspopup="dialog"><img loading="lazy" decoding="async" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog aria-label="Project photo"><button type="button" aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+(f'<a class="row" href="/recent-work/">See all {len(photos)} photos →</a>' if n==3 else '')+'</section>'
 
 
 # Dedicated Services pages: actual portfolio photography, distinct from the home preview.
@@ -85,7 +85,7 @@ def service_cards():
  parts=[]
  for slug,title,detail,estimate in services:
   photo,desc,examples,position=service_visuals[slug]
-  parts.append(f'''<a class="svc-card" href="/services/{slug}/"><div class="svc-card-photo"><img src="{photos[photo]}" alt="" loading="lazy" decoding="async" style="object-position:{position}"><h3>{title}</h3></div><div class="svc-card-body"><p>{desc}</p><span class="svc-card-link">Explore service <span class="svc-arrow">{icon(1)}</span></span></div></a>''')
+  parts.append(f'''<a class="svc-card" href="/services/{slug}/"><div class="svc-card-photo"><img src="{photos[photo]}" alt="" loading="eager" decoding="async" style="object-position:{position}"><h3>{title}</h3></div><div class="svc-card-body"><p>{desc}</p><span class="svc-card-link">Explore service <span class="svc-arrow">{icon(1)}</span></span></div></a>''')
  return '<section class="svc-collection"><div class="svc-collection-heading"><h2>Find the right service for your property.</h2><p>Residential and commercial landscaping, all from one local team.</p></div><div class="svc-grid">'+''.join(parts)+'</div></section>'
 services_page=service_hero('Bring your <span>outdoors to life.</span>','From healthy lawns to patios, retaining walls and wood fences, we create and care for outdoor spaces across King County and surrounding areas.',24,cta+'<a class="btn svc-secondary" href="/recent-work/">View our work '+icon(1)+'</a>')+service_cards()
 def service_detail(slug,title,description,estimate):
