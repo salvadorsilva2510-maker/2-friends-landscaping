@@ -1,5 +1,25 @@
 google='https://www.google.com/maps/place/Two+Friends+Landscaping+LLC/@47.513698,-121.8801586,8z/data=!4m8!3m7!1s0x54905b529b9413b1:0x63318842f03f3fbb!8m2!3d47.513698!4d-121.8801586!9m1!1b1!16s%2Fg%2F11n7y4k572'
-captions=['Curved planting beds','Garden shaping','Commercial grounds care','Hedge trimming','Bark and gravel borders','Block retaining wall','Wood privacy fence','Raised gravel path']
+captions=['Curved planting beds','Garden shaping','Commercial grounds care','Hedge trimming','Bark and gravel borders','Block retaining wall','Wood privacy fence','Raised gravel path',
+ "Lakefront lawn",
+ "Curved retaining wall and rock bed",
+ "Cobblestone paver patio",
+ "Retaining wall and steps",
+ "Flagstone and gravel walkway",
+ "Hillside block stairway",
+ "Fire pit and patio",
+ "Winding garden pathway",
+ "Backyard patio",
+ "Curved patio with block edging",
+ "Front yard wood fence",
+ "Stone and block retaining walls",
+ "Paved walkway and garden edging",
+ "Timber and stone garden steps",
+ "Side yard paver walkway",
+ "Shaped shrub and landscape bed",
+ "Lawn care and sculpted shrubs",
+ "Stepping stones and river rock",
+ "Interlocking side yard pavers",
+ "Curved backyard walkway"]
 stars='<span class="stars" aria-label="5 stars">★★★★★</span>'
 rating=f'<a class="rating" href="{google}" target="_blank" rel="noopener"><b>5.0</b>{stars}<u>36 Google reviews</u> ↗</a>'
 # Wide, geometric lettering for the main headline
@@ -47,6 +67,6 @@ quotes=[
 reviews=f'''<section class="voices"><label>GOOGLE REVIEWS</label><h2>From our customers</h2>{rating}<div class="quotes">'''+''.join(f'<article><label>{topic.upper()}</label><blockquote>“{q}”</blockquote><b>{n}</b></article>' for n,topic,q in quotes)+f'''</div><a class="external" href="{google}" target="_blank" rel="noopener">Read reviews on Google ↗</a></section>'''
 card_descriptions={'maintenance':'Trimming, weeding, and seasonal yard cleanups.','walls':'Strong, attractive walls that make sloped yards more usable.','fencing':'Wood fences for added privacy and a better-defined yard.','planting':'Fresh sod, shrubs, and trees to bring your yard to life.','pavers':'Custom patios, walkways, and driveways made for everyday use.'}
 cards='<section class="services"><label>RESIDENTIAL & COMMERCIAL</label><h2>What we do</h2><div class="tiles">'+''.join(f'<a href="/services/{s}/"><img loading="lazy" alt="" src="{photos[x]}"><small>0{i+1}</small><div class="tile-copy"><b>{t}{icon(1)}</b><p>{card_descriptions[s]}</p></div></a>' for i,((s,t,d,m),x) in enumerate(zip(services,[3,7,5,6,0])) if s!='pavers')+'<a class="pave" href="/services/pavers/"><small>02</small><div class="tile-copy"><b>Patios & pavers'+icon(1)+'</b><p>'+card_descriptions['pavers']+'</p></div></a></div></section>'
-def gallery(n):
- ids=[0,6,5,3,4,1,7,2][:n]
- return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>Our completed projects</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+('<a class="row" href="/recent-work/">See all eight photos →</a>' if n==3 else '')+'</section>'
+def gallery(n=None):
+ ids=([0,6,5,3,4,1,7,2]+list(range(8,len(photos))))[:n]
+ return '<section class="work"><label>TWO FRIENDS LANDSCAPING</label><h2>Our completed projects</h2><div class="grid">'+''.join(f'<button><img loading="lazy" src="{photos[i]}" alt="{captions[i]}"><span>{captions[i]} ↗</span></button>' for i in ids)+'</div><dialog><button aria-label="Close photo">×</button><img alt="Enlarged project"></dialog>'+(f'<a class="row" href="/recent-work/">See all {len(photos)} photos →</a>' if n==3 else '')+'</section>'
